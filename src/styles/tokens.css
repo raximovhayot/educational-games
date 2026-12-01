@@ -1,0 +1,63 @@
+/*
+ * Design tokens. Every color, font and radius in the app comes from here,
+ * so a future design system (for example from Figma) only has to replace this file.
+ */
+:root {
+  --color-paper: #fbf7f0;
+  --color-surface: #ffffff;
+  --color-ink: #1f2430;
+  --color-ink-soft: #5d6272;
+  --color-line: #e6dfd3;
+
+  --color-accent: #136f63;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: #dcefeb;
+
+  --color-box: #e8664a;
+  --color-box-edge: #b9472f;
+  --color-block: #f2b632;
+  --color-block-edge: #c48c14;
+  --color-wood: #7a5a3c;
+  --color-metal: #9aa0ab;
+
+  --color-good: #2f8f5b;
+  --color-good-soft: #e3f4ea;
+  --color-bad: #c8433a;
+  --color-bad-soft: #fbe7e4;
+  --color-warn: #b7791f;
+
+  --font-body: ui-rounded, 'SF Pro Rounded', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-math: 'Cambria Math', 'STIX Two Math', Georgia, 'Times New Roman', serif;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --shadow-card: 0 1px 0 rgba(31, 36, 48, 0.04), 0 8px 24px rgba(31, 36, 48, 0.07);
+  --speed: 420ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #15171c;
+    --color-surface: #1e2128;
+    --color-ink: #eef0f4;
+    --color-ink-soft: #a3a8b5;
+    --color-line: #2f333d;
+    --color-accent: #3cb7a5;
+    --color-accent-ink: #0d1412;
+    --color-accent-soft: #19352f;
+    --color-wood: #b08a62;
+    --color-metal: #6d7380;
+    --color-good: #57c58a;
+    --color-good-soft: #17301f;
+    --color-bad: #f07368;
+    --color-bad-soft: #3a1c1a;
+    --color-warn: #e0a84a;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --speed: 0ms;
+  }
+}
