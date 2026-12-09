@@ -55,7 +55,7 @@
   --color-warn-soft: #fff1d6;
 
   /* type */
-  --font-body: 'Figtree Variable', 'Figtree', ui-rounded, 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-body: 'Figtree Variable', 'Figtree', 'Nunito Variable', ui-rounded, 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-math: 'STIX Two Text', 'Cambria Math', Georgia, 'Times New Roman', serif;
 
   /* shape */

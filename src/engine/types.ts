@@ -1,5 +1,10 @@
 import type { ComponentType } from 'react';
 import type { ScaleState } from '../widgets/balance/model';
+import type { T } from '../i18n';
+import type { AbacusConfig } from '../widgets/abacus/AbacusWidget';
+import type { FlashConfig } from '../widgets/abacus/FlashWidget';
+import type { NumberLineConfig } from '../widgets/numberline/NumberLineWidget';
+import type { TilesConfig } from '../widgets/tiles/TilesWidget';
 
 /**
  * A lesson is plain data: a list of steps. Each step follows the same loop:
@@ -15,37 +20,55 @@ import type { ScaleState } from '../widgets/balance/model';
  */
 export interface Lesson {
   id: string;
-  title: string;
-  subtitle: string;
+  title: T;
+  subtitle: T;
   /** Subject tag shown on the lesson card, such as "Algebra". */
-  topic?: string;
+  topic?: T;
   /** Rough length shown on the lesson card. */
   minutes: number;
   steps: Step[];
   /** Shown on the final screen. */
-  summary: string[];
+  summary: T[];
 }
 
 export interface Step {
   id: string;
   /** Small label above the prompt, such as "Warm up" or "Challenge". */
-  eyebrow?: string;
+  eyebrow?: T;
   prompt: RichText;
   figure?: Figure;
   interaction?: Interaction;
   /** Shown after a correct answer (or after a read-only step's prompt). */
   reveal?: RichText;
   /** Shown one at a time after each wrong attempt. */
-  hints?: string[];
+  hints?: T[];
 }
 
 /**
  * Lesson text. Strings support a tiny markup: `**bold**` and `` `math` ``.
- * Paragraphs are separated with a blank line.
+ * Paragraphs are separated with a blank line. Give `{ uz, en }` for text that
+ * differs by language, or a plain string when it reads the same in both.
  */
-export type RichText = string;
+export type RichText = T;
 
-export interface Figure {
+export type Figure = ScaleFigure | AbacusFigure | NumberLineFigure;
+
+export interface AbacusFigure {
+  type: 'abacus';
+  /** The number shown, ones rod on the right. */
+  value: number;
+  rods: number;
+}
+
+export interface NumberLineFigure {
+  type: 'numberline';
+  max: number;
+  parts: number;
+  /** Markers to draw, as [numerator, denominator]. */
+  marks: { at: [number, number]; label?: string; tone?: 'accent' | 'box' | 'good' }[];
+}
+
+export interface ScaleFigure {
   type: 'scale';
   scale: ScaleState;
   x: number;
@@ -57,14 +80,18 @@ export interface Figure {
 
 export type Interaction =
   | { type: 'choice'; options: ChoiceOption[]; answer: string }
-  | { type: 'number'; answer: number; label?: string; unit?: string }
-  | { type: 'balance'; config: BalanceConfig };
+  | { type: 'number'; answer: number; label?: T; unit?: T }
+  | { type: 'balance'; config: BalanceConfig }
+  | { type: 'abacus'; config: AbacusConfig }
+  | { type: 'flash'; config: FlashConfig }
+  | { type: 'numberline'; config: NumberLineConfig }
+  | { type: 'tiles'; config: TilesConfig };
 
 export interface ChoiceOption {
   id: string;
-  label: string;
+  label: T;
   /** Feedback when this (wrong) option is picked. */
-  feedback?: string;
+  feedback?: T;
 }
 
 export interface BalanceConfig {
@@ -81,7 +108,7 @@ export interface BalanceConfig {
 
 export interface CheckResult {
   correct: boolean;
-  message?: string;
+  message?: T;
 }
 
 /** What every interaction widget implements. */

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { ItemKind, ScaleState, Side, SideName } from './model';
 import { tiltDegrees } from './model';
 import { useSpring } from '../../engine/motion';
+import { useT } from '../../i18n';
 
 interface Props {
   scale: ScaleState;
@@ -113,7 +114,8 @@ function Item({
   const isBox = item.kind === 'boxes';
   const s = SIZE[item.kind];
   const interactive = Boolean(onRemove);
-  const name = isBox ? 'mystery box' : '1 kg block';
+  const { u } = useT();
+  const name = u(isBox ? 'mysteryBox' : 'block');
   const activate = () => onRemove?.(side, item.kind);
   return (
     <g
@@ -121,7 +123,7 @@ function Item({
       transform={`translate(${item.x} ${item.y})`}
       role={interactive ? 'button' : undefined}
       tabIndex={interactive ? 0 : undefined}
-      aria-label={interactive ? `Remove a ${name} from the ${side} side` : undefined}
+      aria-label={interactive ? u('removeItem', { name, side: u(side) }) : undefined}
       onClick={interactive ? activate : undefined}
       onKeyDown={
         interactive
