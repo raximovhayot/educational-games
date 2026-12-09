@@ -17,6 +17,8 @@ export interface Lesson {
   id: string;
   title: string;
   subtitle: string;
+  /** Subject tag shown on the lesson card, such as "Algebra". */
+  topic?: string;
   /** Rough length shown on the lesson card. */
   minutes: number;
   steps: Step[];
@@ -89,6 +91,8 @@ export interface WidgetProps<C, S> {
   setState: (next: S) => void;
   /** True once the step is solved; the widget should stop taking input. */
   locked: boolean;
+  /** True right after a wrong check, until the learner changes their answer. */
+  wrong?: boolean;
 }
 
 export interface WidgetDef<C, S> {

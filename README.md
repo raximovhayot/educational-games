@@ -21,15 +21,19 @@ src/
     LessonPlayer.tsx plays a lesson: question → act → feedback → reveal
     Rich.tsx         tiny markup for lesson text (**bold**, `math`)
     progress.ts      remembers your place in each lesson
+    motion.ts        a tiny spring (useSpring) for physical motion
+    Burst.tsx        CSS confetti for correct answers and the finish screen
+    icons.tsx        inline SVG icons and illustrations
   widgets/           interactive pieces a step can use
-    balance/         the balance scale (pure model + SVG drawing + puzzle widget)
+    balance/         the balance scale (pure model + SVG drawing + equation + puzzle widget)
     ChoiceWidget.tsx multiple choice
     NumberWidget.tsx type a number
     registry.ts      maps an interaction type to its widget
   lessons/           lessons are plain data
     balance-the-scale.ts
   styles/
-    tokens.css       colors, fonts, radii: swap this to restyle everything
+    tokens.css       colors, fonts, radii, motion curves: swap this to restyle everything
+    app.css          components; every animation respects prefers-reduced-motion
 ```
 
 ## Writing a lesson
