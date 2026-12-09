@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
+import { useT, type T } from '../i18n';
 
 /** Renders `**bold**` and `` `math` `` inside one line of text. */
 function inline(text: string): ReactNode[] {
@@ -11,7 +12,9 @@ function inline(text: string): ReactNode[] {
 }
 
 /** Lesson text: paragraphs split on blank lines, with light inline markup. */
-export function Rich({ text, inline: isInline = false }: { text: string; inline?: boolean }) {
+export function Rich({ text: source, inline: isInline = false }: { text: T; inline?: boolean }) {
+  const { t } = useT();
+  const text = t(source);
   if (isInline) return <>{inline(text)}</>;
   return (
     <>

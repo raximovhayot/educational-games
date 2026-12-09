@@ -2,6 +2,7 @@ import type { BalanceConfig, WidgetDef, WidgetProps } from '../../engine/types';
 import { BalanceScale } from './BalanceScale';
 import { Equation } from './Equation';
 import type { ScaleState } from './model';
+import { useT, ut } from '../../i18n';
 import { canDivide, divide, isBalanced, isolatedSide, removeItem, toEquation } from './model';
 
 export interface BalanceState {
@@ -16,14 +17,15 @@ function BalanceView({ config, state, setState, locked }: WidgetProps<BalanceCon
   const balanced = isBalanced(scale, config.x);
   const isolated = isolatedSide(scale);
   const symbol = config.boxLabel === '?' || !config.boxLabel ? '?' : config.boxLabel;
+  const { u } = useT();
   const push = (next: ScaleState) => {
     if (next !== scale) setState({ ...state, history: [...state.history, next] });
   };
 
   let status: string;
-  if (!balanced) status = 'The scale tipped. It no longer tells us anything true. Even it out, or undo.';
-  else if (isolated) status = 'A box is on its own and the scale still balances.';
-  else status = 'Balanced. Tap an item to take it off the scale.';
+  if (!balanced) status = u('scaleTipped');
+  else if (isolated) status = u('scaleIsolated');
+  else status = u('scaleBalanced');
 
   return (
     <div className="balance-widget">
@@ -49,12 +51,12 @@ function BalanceView({ config, state, setState, locked }: WidgetProps<BalanceCon
               className="btn btn-soft"
               disabled={!canDivide(scale, n)}
               onClick={() => push(divide(scale, n))}
-              title={`Split each side into ${n} equal groups and keep one group`}
+              title={u('splitTitle', { n })}
             >
               <span className="tool-icon" aria-hidden>
                 ÷{n}
               </span>
-              Split both sides into {n} groups
+              {u('splitInto', { n })}
             </button>
           ))}
           <button
@@ -63,7 +65,7 @@ function BalanceView({ config, state, setState, locked }: WidgetProps<BalanceCon
             disabled={state.history.length < 2}
             onClick={() => setState({ ...state, history: state.history.slice(0, -1) })}
           >
-            <span aria-hidden>↶</span> Undo
+            <span aria-hidden>↶</span> {u('undo')}
           </button>
           <button
             type="button"
@@ -71,15 +73,13 @@ function BalanceView({ config, state, setState, locked }: WidgetProps<BalanceCon
             disabled={state.history.length < 2}
             onClick={() => setState({ history: [config.start], value: '' })}
           >
-            <span aria-hidden>↺</span> Start over
+            <span aria-hidden>↺</span> {u('startOver')}
           </button>
         </div>
       )}
       {isolated && balanced && (
         <label className="answer-row">
-          <span>
-            One {symbol === '?' ? 'box' : <code>{symbol}</code>} weighs
-          </span>
+          <span>{symbol === '?' ? u('oneBoxWeighs') : u('oneSymbolWeighs', { s: symbol })}</span>
           <input
             type="number"
             inputMode="numeric"
@@ -89,7 +89,7 @@ function BalanceView({ config, state, setState, locked }: WidgetProps<BalanceCon
             autoFocus
             onChange={(e) => setState({ ...state, value: e.target.value })}
           />
-          <span>kg</span>
+          <span>{u('kg')}</span>
         </label>
       )}
     </div>
@@ -105,10 +105,10 @@ export const balanceWidget: WidgetDef<BalanceConfig, BalanceState> = {
   check: (config, state) => {
     const scale = current(state);
     if (!isBalanced(scale, config.x)) {
-      return { correct: false, message: 'The scale has to be balanced for it to tell you the weight.' };
+      return { correct: false, message: ut('mustBalance') };
     }
     if (!isolatedSide(scale)) {
-      return { correct: false, message: 'Get a single box alone on one side first.' };
+      return { correct: false, message: ut('boxAloneFirst') };
     }
     const value = Number(state.value);
     if (value === config.x) return { correct: true };
@@ -116,7 +116,7 @@ export const balanceWidget: WidgetDef<BalanceConfig, BalanceState> = {
     const other = side === 'left' ? scale.right : scale.left;
     return {
       correct: false,
-      message: `Look at the other side: the box balances ${other.blocks} blocks, and each block is 1 kg.`,
+      message: ut('lookOtherSide', { n: other.blocks }),
     };
   },
   Component: BalanceView,

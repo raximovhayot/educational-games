@@ -50,7 +50,7 @@ describe('balance model', () => {
 describe('balance the scale lesson', () => {
   it('every scale in the lesson starts balanced (except deliberate held-level figures)', () => {
     for (const step of balanceTheScale.steps) {
-      if (step.figure && !step.figure.holdLevel) {
+      if (step.figure?.type === 'scale' && !step.figure.holdLevel) {
         expect(isBalanced(step.figure.scale, step.figure.x), step.id).toBe(true);
       }
       if (step.interaction?.type === 'balance') {

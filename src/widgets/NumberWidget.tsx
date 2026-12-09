@@ -1,10 +1,11 @@
 import type { WidgetDef, WidgetProps } from '../engine/types';
 import { Rich } from '../engine/Rich';
+import type { T } from '../i18n';
 
 export interface NumberConfig {
   answer: number;
-  label?: string;
-  unit?: string;
+  label?: T;
+  unit?: T;
 }
 
 function NumberView({ config, state, setState, locked }: WidgetProps<NumberConfig, string>) {
@@ -20,7 +21,11 @@ function NumberView({ config, state, setState, locked }: WidgetProps<NumberConfi
         autoFocus
         onChange={(e) => setState(e.target.value)}
       />
-      {config.unit && <span>{config.unit}</span>}
+      {config.unit && (
+        <span>
+          <Rich text={config.unit} inline />
+        </span>
+      )}
     </label>
   );
 }

@@ -8,6 +8,9 @@ import { Burst } from './Burst';
 import { CheckIcon, CloseIcon, CrossIcon, FinishArt } from './icons';
 import { configOf, widgetFor } from '../widgets/registry';
 import { loadProgress, saveProgress } from './progress';
+import { LangSwitch, useT, type UiKey } from '../i18n';
+import { Abacus } from '../widgets/abacus/Abacus';
+import { NumberLine } from '../widgets/numberline/NumberLine';
 
 type Phase = 'act' | 'wrong' | 'solved';
 
@@ -27,11 +30,12 @@ export function LessonPlayer({ lesson, onExit }: Props) {
     setProgress((p) => (p.step + 1 >= lesson.steps.length ? { step: p.step, done: true } : { step: p.step + 1, done: false }));
 
   const pct = progress.done ? 100 : Math.round((stepIndex / lesson.steps.length) * 100);
+  const { u } = useT();
 
   return (
     <div className="player">
       <header className="player-top">
-        <button type="button" className="icon-btn" onClick={onExit} aria-label="Leave lesson">
+        <button type="button" className="icon-btn" onClick={onExit} aria-label={u('leaveLesson')}>
           <CloseIcon />
         </button>
         <div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
@@ -40,6 +44,7 @@ export function LessonPlayer({ lesson, onExit }: Props) {
         <span className="progress-count">
           {Math.min(stepIndex + 1, lesson.steps.length)}/{lesson.steps.length}
         </span>
+        <LangSwitch />
       </header>
       {progress.done ? (
         <Finished lesson={lesson} onRestart={restart} onExit={onExit} />
@@ -53,6 +58,18 @@ export function LessonPlayer({ lesson, onExit }: Props) {
 function Figure({ step, solved }: { step: Step; solved: boolean }) {
   const f = step.figure;
   if (!f) return null;
+  if (f.type === 'abacus')
+    return (
+      <div className="figure">
+        <Abacus value={f.value} rods={f.rods} />
+      </div>
+    );
+  if (f.type === 'numberline')
+    return (
+      <div className="figure">
+        <NumberLine max={f.max} parts={f.parts} marks={f.marks} />
+      </div>
+    );
   return (
     <div className="figure">
       <BalanceScale scale={f.scale} x={f.x} boxLabel={f.boxLabel ?? '?'} holdLevel={f.holdLevel && !solved} />
@@ -71,6 +88,7 @@ function StepView({ step, onNext }: { step: Step; onNext: () => void }) {
   const [result, setResult] = useState<CheckResult | null>(null);
   const [misses, setMisses] = useState(0);
   const [skipped, setSkipped] = useState(false);
+  const { u } = useT();
 
   const ready = widget ? widget.ready(config, state) : true;
 
@@ -109,7 +127,11 @@ function StepView({ step, onNext }: { step: Step; onNext: () => void }) {
   return (
     <main className="step">
       <section className="step-body">
-        {step.eyebrow && <p className="eyebrow">{step.eyebrow}</p>}
+        {step.eyebrow && (
+          <p className="eyebrow">
+            <Rich text={step.eyebrow} inline />
+          </p>
+        )}
         <div className="prompt">
           <Rich text={step.prompt} />
         </div>
@@ -139,12 +161,16 @@ function StepView({ step, onNext }: { step: Step; onNext: () => void }) {
                 <span className="feedback-badge" aria-hidden>
                   <CrossIcon />
                 </span>
-                Not quite
+                {u('notQuite')}
               </p>
-              {result?.message && <p>{result.message}</p>}
+              {result?.message && (
+                <p>
+                  <Rich text={result.message} inline />
+                </p>
+              )}
               {hint && (
                 <p className="hint">
-                  <span className="hint-label">Hint</span> <Rich text={hint} inline />
+                  <span className="hint-label">{u('hint')}</span> <Rich text={hint} inline />
                 </p>
               )}
             </div>
@@ -157,7 +183,7 @@ function StepView({ step, onNext }: { step: Step; onNext: () => void }) {
                     {skipped ? '!' : <CheckIcon />}
                     {!skipped && <Burst seed={step.id.length} />}
                   </span>
-                  {skipped ? 'Here is the idea' : pickPraise(step.id)}
+                  {skipped ? u('hereIsTheIdea') : u(pickPraise(step.id))}
                 </p>
               )}
               {step.reveal && <Rich text={step.reveal} />}
@@ -173,16 +199,16 @@ function StepView({ step, onNext }: { step: Step; onNext: () => void }) {
                   setPhase('solved');
                 }}
               >
-                Show me
+                {u('showMe')}
               </button>
             )}
             {phase === 'solved' ? (
               <button type="button" className="btn btn-primary" onClick={onNext} autoFocus>
-                Continue
+                {u('continue')}
               </button>
             ) : (
               <button type="button" className="btn btn-primary" disabled={!ready || phase === 'wrong'} onClick={check}>
-                Check
+                {u('check')}
               </button>
             )}
           </div>
@@ -192,7 +218,7 @@ function StepView({ step, onNext }: { step: Step; onNext: () => void }) {
   );
 }
 
-const PRAISE = ['Nice!', 'Exactly!', 'That’s it!', 'Spot on!', 'Yes!'];
+const PRAISE: UiKey[] = ['praise1', 'praise2', 'praise3', 'praise4', 'praise5'];
 function pickPraise(seed: string) {
   let h = 0;
   for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
@@ -200,6 +226,7 @@ function pickPraise(seed: string) {
 }
 
 function Finished({ lesson, onRestart, onExit }: { lesson: Lesson; onRestart: () => void; onExit: () => void }) {
+  const { t, u } = useT();
   return (
     <main className="step finished">
       <section className="step-body">
@@ -207,9 +234,9 @@ function Finished({ lesson, onRestart, onExit }: { lesson: Lesson; onRestart: ()
           <FinishArt />
           <Burst pieces={28} spread={170} seed={7} />
         </div>
-        <p className="eyebrow">Lesson complete</p>
-        <h1>{lesson.title}</h1>
-        <p className="lead">Here’s what you figured out:</p>
+        <p className="eyebrow">{u('lessonComplete')}</p>
+        <h1>{t(lesson.title)}</h1>
+        <p className="lead">{u('whatYouFound')}</p>
         <ul className="summary">
           {lesson.summary.map((s, i) => (
             <li key={i} style={{ animationDelay: `${300 + i * 90}ms` }}>
@@ -224,10 +251,10 @@ function Finished({ lesson, onRestart, onExit }: { lesson: Lesson; onRestart: ()
         </ul>
         <div className="finished-actions">
           <button type="button" className="btn btn-primary" onClick={onExit}>
-            Back to lessons
+            {u('backToLessons')}
           </button>
           <button type="button" className="btn btn-ghost" onClick={onRestart}>
-            Play again
+            {u('playAgain')}
           </button>
         </div>
       </section>
