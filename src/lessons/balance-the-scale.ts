@@ -16,6 +16,7 @@ export const balanceTheScale: Lesson = {
   id: 'balance-the-scale',
   title: 'Balance the scale',
   subtitle: 'Find the weight of a mystery box, and discover how equations work along the way.',
+  topic: 'Algebra',
   minutes: 15,
   steps: [
     {

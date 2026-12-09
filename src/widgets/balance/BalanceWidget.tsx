@@ -1,5 +1,6 @@
 import type { BalanceConfig, WidgetDef, WidgetProps } from '../../engine/types';
 import { BalanceScale } from './BalanceScale';
+import { Equation } from './Equation';
 import type { ScaleState } from './model';
 import { canDivide, divide, isBalanced, isolatedSide, removeItem, toEquation } from './model';
 
@@ -33,11 +34,10 @@ function BalanceView({ config, state, setState, locked }: WidgetProps<BalanceCon
         onRemove={locked ? undefined : (side, kind) => push(removeItem(scale, side, kind))}
       />
       {config.showEquation && (
-        <p className={`equation ${balanced ? '' : 'is-false'}`} aria-live="polite">
-          {balanced ? toEquation(scale, symbol) : toEquation(scale, symbol).replace(' = ', ' ≠ ')}
-        </p>
+        <Equation text={toEquation(scale, symbol)} isFalse={!balanced} />
       )}
-      <p className={`scale-status ${balanced ? 'is-ok' : 'is-warn'}`} aria-live="polite">
+      <p className={`scale-status ${balanced ? (isolated ? 'is-done' : 'is-ok') : 'is-warn'}`} aria-live="polite">
+        <span className="scale-status-dot" aria-hidden />
         {status}
       </p>
       {!locked && (
@@ -51,6 +51,9 @@ function BalanceView({ config, state, setState, locked }: WidgetProps<BalanceCon
               onClick={() => push(divide(scale, n))}
               title={`Split each side into ${n} equal groups and keep one group`}
             >
+              <span className="tool-icon" aria-hidden>
+                ÷{n}
+              </span>
               Split both sides into {n} groups
             </button>
           ))}
@@ -60,7 +63,7 @@ function BalanceView({ config, state, setState, locked }: WidgetProps<BalanceCon
             disabled={state.history.length < 2}
             onClick={() => setState({ ...state, history: state.history.slice(0, -1) })}
           >
-            Undo
+            <span aria-hidden>↶</span> Undo
           </button>
           <button
             type="button"
@@ -68,7 +71,7 @@ function BalanceView({ config, state, setState, locked }: WidgetProps<BalanceCon
             disabled={state.history.length < 2}
             onClick={() => setState({ history: [config.start], value: '' })}
           >
-            Start over
+            <span aria-hidden>↺</span> Start over
           </button>
         </div>
       )}

@@ -2,7 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import type { CheckResult, Lesson, Step } from './types';
 import { Rich } from './Rich';
 import { BalanceScale } from '../widgets/balance/BalanceScale';
+import { Equation } from '../widgets/balance/Equation';
 import { toEquation } from '../widgets/balance/model';
+import { Burst } from './Burst';
+import { CheckIcon, CloseIcon, CrossIcon, FinishArt } from './icons';
 import { configOf, widgetFor } from '../widgets/registry';
 import { loadProgress, saveProgress } from './progress';
 
@@ -29,10 +32,10 @@ export function LessonPlayer({ lesson, onExit }: Props) {
     <div className="player">
       <header className="player-top">
         <button type="button" className="icon-btn" onClick={onExit} aria-label="Leave lesson">
-          ✕
+          <CloseIcon />
         </button>
         <div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-          <div className="progress-fill" style={{ width: `${pct}%` }} />
+          <div className={`progress-fill ${pct === 0 ? 'is-empty' : ''}`} style={{ width: `max(${pct}%, 14px)` }} />
         </div>
         <span className="progress-count">
           {Math.min(stepIndex + 1, lesson.steps.length)}/{lesson.steps.length}
@@ -53,7 +56,7 @@ function Figure({ step, solved }: { step: Step; solved: boolean }) {
   return (
     <div className="figure">
       <BalanceScale scale={f.scale} x={f.x} boxLabel={f.boxLabel ?? '?'} holdLevel={f.holdLevel && !solved} />
-      {f.showEquation && <p className="equation">{toEquation(f.scale, f.boxLabel ?? 'x')}</p>}
+      {f.showEquation && <Equation text={toEquation(f.scale, f.boxLabel ?? 'x')} />}
     </div>
   );
 }
@@ -111,14 +114,33 @@ function StepView({ step, onNext }: { step: Step; onNext: () => void }) {
           <Rich text={step.prompt} />
         </div>
         <Figure step={step} solved={phase === 'solved'} />
-        {Widget && <Widget config={config} state={state} setState={changeState} locked={phase === 'solved'} />}
+        {Widget && (
+          <div className={`widget ${phase === 'wrong' ? `shake-${misses % 2}` : ''}`}>
+            <Widget
+              config={config}
+              state={state}
+              setState={changeState}
+              locked={phase === 'solved'}
+              wrong={phase === 'wrong'}
+            />
+          </div>
+        )}
       </section>
 
-      <footer className={`feedback feedback-${phase === 'solved' && interaction && !skipped ? 'correct' : phase}`}>
+      <footer
+        className={`feedback feedback-${phase === 'solved' && interaction && !skipped ? 'correct' : phase} ${
+          skipped ? 'feedback-skipped' : ''
+        } ${!interaction ? 'feedback-plain' : ''}`}
+      >
         <div className="feedback-inner">
           {phase === 'wrong' && (
-            <div className="feedback-text" role="status">
-              <p className="feedback-title">Not quite.</p>
+            <div className="feedback-text" role="status" key={`wrong-${misses}`}>
+              <p className="feedback-title">
+                <span className="feedback-badge" aria-hidden>
+                  <CrossIcon />
+                </span>
+                Not quite
+              </p>
               {result?.message && <p>{result.message}</p>}
               {hint && (
                 <p className="hint">
@@ -129,7 +151,15 @@ function StepView({ step, onNext }: { step: Step; onNext: () => void }) {
           )}
           {phase === 'solved' && (
             <div className="feedback-text" role="status">
-              {interaction && <p className="feedback-title">{skipped ? 'Here is the idea.' : pickPraise(step.id)}</p>}
+              {interaction && (
+                <p className="feedback-title">
+                  <span className="feedback-badge" aria-hidden>
+                    {skipped ? '!' : <CheckIcon />}
+                    {!skipped && <Burst seed={step.id.length} />}
+                  </span>
+                  {skipped ? 'Here is the idea' : pickPraise(step.id)}
+                </p>
+              )}
               {step.reveal && <Rich text={step.reveal} />}
             </div>
           )}
@@ -162,7 +192,7 @@ function StepView({ step, onNext }: { step: Step; onNext: () => void }) {
   );
 }
 
-const PRAISE = ['Nice!', 'Exactly.', 'That’s it.', 'Spot on.', 'Yes!'];
+const PRAISE = ['Nice!', 'Exactly!', 'That’s it!', 'Spot on!', 'Yes!'];
 function pickPraise(seed: string) {
   let h = 0;
   for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
@@ -173,13 +203,22 @@ function Finished({ lesson, onRestart, onExit }: { lesson: Lesson; onRestart: ()
   return (
     <main className="step finished">
       <section className="step-body">
+        <div className="finished-hero">
+          <FinishArt />
+          <Burst pieces={28} spread={170} seed={7} />
+        </div>
         <p className="eyebrow">Lesson complete</p>
         <h1>{lesson.title}</h1>
         <p className="lead">Here’s what you figured out:</p>
         <ul className="summary">
           {lesson.summary.map((s, i) => (
-            <li key={i}>
-              <Rich text={s} inline />
+            <li key={i} style={{ animationDelay: `${300 + i * 90}ms` }}>
+              <span className="summary-check" aria-hidden>
+                <CheckIcon />
+              </span>
+              <span>
+                <Rich text={s} inline />
+              </span>
             </li>
           ))}
         </ul>

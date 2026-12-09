@@ -1,63 +1,122 @@
 /*
- * Design tokens. Every color, font and radius in the app comes from here,
- * so a future design system (for example from Figma) only has to replace this file.
+ * Design tokens. Every color, font, radius, shadow and motion curve in the app
+ * comes from here, so a future design system only has to replace this file.
  */
 :root {
-  --color-paper: #fbf7f0;
+  /* surfaces */
+  --color-paper: #f5f4f0;
+  --color-paper-dot: #e4e1d8;
   --color-surface: #ffffff;
-  --color-ink: #1f2430;
-  --color-ink-soft: #5d6272;
-  --color-line: #e6dfd3;
+  --color-surface-sunk: #efede7;
+  --color-ink: #17181f;
+  --color-ink-soft: #5c5f6e;
+  --color-ink-faint: #9a9caa;
+  --color-line: #e3e0d7;
+  --color-line-strong: #cfcbbf;
 
-  --color-accent: #136f63;
+  /* brand */
+  --color-accent: #4b4fe0;
+  --color-accent-hi: #6b6ff5;
+  --color-accent-edge: #3337b4;
   --color-accent-ink: #ffffff;
-  --color-accent-soft: #dcefeb;
+  --color-accent-soft: #e9e9fd;
 
-  --color-box: #e8664a;
-  --color-box-edge: #b9472f;
-  --color-block: #f2b632;
-  --color-block-edge: #c48c14;
-  --color-wood: #7a5a3c;
-  --color-metal: #9aa0ab;
+  /* lesson objects */
+  --color-box: #ff6a4d;
+  --color-box-hi: #ff8f73;
+  --color-box-edge: #cf4127;
+  --color-box-ink: #ffffff;
+  --color-block: #ffc53d;
+  --color-block-hi: #ffd977;
+  --color-block-edge: #d99a0b;
+  --color-block-ink: #6a4500;
 
-  --color-good: #2f8f5b;
-  --color-good-soft: #e3f4ea;
-  --color-bad: #c8433a;
-  --color-bad-soft: #fbe7e4;
-  --color-warn: #b7791f;
+  /* the scale */
+  --scale-post: #2c2f45;
+  --scale-post-hi: #474b6b;
+  --scale-beam: #343852;
+  --scale-beam-hi: #545978;
+  --scale-brass: #f0b43a;
+  --scale-brass-hi: #ffe08a;
+  --scale-dish: #c9ccd8;
+  --scale-dish-hi: #f4f5f9;
+  --scale-dish-inner: #9ea2b4;
+  --scale-string: #8b8fa3;
+  --scale-shadow: rgba(23, 24, 31, 0.12);
 
-  --font-body: ui-rounded, 'SF Pro Rounded', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --font-math: 'Cambria Math', 'STIX Two Math', Georgia, 'Times New Roman', serif;
+  /* feedback */
+  --color-good: #12a05c;
+  --color-good-edge: #0b7a44;
+  --color-good-soft: #dcf5e7;
+  --color-bad: #e5484d;
+  --color-bad-edge: #b9282d;
+  --color-bad-soft: #fde4e4;
+  --color-warn: #c27803;
+  --color-warn-soft: #fff1d6;
 
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 22px;
-  --shadow-card: 0 1px 0 rgba(31, 36, 48, 0.04), 0 8px 24px rgba(31, 36, 48, 0.07);
+  /* type */
+  --font-body: 'Figtree Variable', 'Figtree', ui-rounded, 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-math: 'STIX Two Text', 'Cambria Math', Georgia, 'Times New Roman', serif;
+
+  /* shape */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --press-depth: 4px;
+  --shadow-card: 0 1px 2px rgba(23, 24, 31, 0.05), 0 10px 30px -8px rgba(23, 24, 31, 0.12);
+  --shadow-pop: 0 18px 40px -12px rgba(23, 24, 31, 0.28);
+
+  /* motion */
   --speed: 420ms;
+  --speed-fast: 160ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-paper: #15171c;
-    --color-surface: #1e2128;
-    --color-ink: #eef0f4;
-    --color-ink-soft: #a3a8b5;
-    --color-line: #2f333d;
-    --color-accent: #3cb7a5;
-    --color-accent-ink: #0d1412;
-    --color-accent-soft: #19352f;
-    --color-wood: #b08a62;
-    --color-metal: #6d7380;
-    --color-good: #57c58a;
-    --color-good-soft: #17301f;
-    --color-bad: #f07368;
-    --color-bad-soft: #3a1c1a;
-    --color-warn: #e0a84a;
+    --color-paper: #121319;
+    --color-paper-dot: #22242e;
+    --color-surface: #1c1e27;
+    --color-surface-sunk: #171920;
+    --color-ink: #f1f2f6;
+    --color-ink-soft: #a7aabb;
+    --color-ink-faint: #6c6f82;
+    --color-line: #2c2f3c;
+    --color-line-strong: #3b3f50;
+
+    --color-accent: #7b7ff8;
+    --color-accent-hi: #9a9dff;
+    --color-accent-edge: #5155cf;
+    --color-accent-ink: #0e0f1a;
+    --color-accent-soft: #262850;
+
+    --scale-post: #c9cce0;
+    --scale-post-hi: #eceef8;
+    --scale-beam: #b9bdd4;
+    --scale-beam-hi: #e5e7f3;
+    --scale-dish: #565b70;
+    --scale-dish-hi: #7d8299;
+    --scale-dish-inner: #3a3e4f;
+    --scale-string: #7d8299;
+    --scale-shadow: rgba(0, 0, 0, 0.35);
+
+    --color-good: #3ccf86;
+    --color-good-edge: #1f9a5e;
+    --color-good-soft: #15301f;
+    --color-bad: #ff6b6f;
+    --color-bad-edge: #c9373c;
+    --color-bad-soft: #3a1a1c;
+    --color-warn: #f2b13d;
+    --color-warn-soft: #36290f;
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px -8px rgba(0, 0, 0, 0.5);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
     --speed: 0ms;
+    --speed-fast: 0ms;
   }
 }
